@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reibungsversuch interaktiv</title>
+<meta name="claude:search" content="Interaktiver Reibungsversuch: Ein Schlitten mit Zusatzgewicht wird über eine Gleitbahn gezogen, ein Kraftsensor zeichnet den Messschrieb Zugkraft über Weg auf. Masse und Schmierzustand sind einstellbar; Haftreibung, Gleitreibung und Reibungszahl werden angezeigt. Farbige technische Zeichnung, für Unterricht und Dokumentenkamera.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#eceff3);--mut:light-dark(#555,#a3aab4);--tile:light-dark(#f3f5f8,#161b24);--acc:light-dark(#0a5cff,#6ea0ff);--blue:#0a5cff;--red:#e6261f;--amb2:light-dark(#b36b00,#ffb400);--d:light-dark(#4a5263,#8a93a3);--k:light-dark(#1b1f27,#05070a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,Arial,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 40px}
+h1{font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 8px}
+h2{font-size:20px;margin:24px 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+svg{width:100%;height:auto;display:block;color:var(--ink);background:var(--tile);border-radius:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin:16px 0}
+@media(max-width:640px){.ctl{grid-template-columns:minmax(0,1fr)}}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4em;gap:10px;align-items:center}
+.row label{color:var(--mut);font-size:15px}
+.row output{font-weight:600;text-align:right}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-size:16px;font-weight:600;min-height:44px;padding:0 18px;border:2px solid var(--blue);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+button.on,button.go{background:var(--blue);color:#fff}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pos{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mut)}
+.k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+@media(min-width:700px){.k{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.k div{background:var(--tile);padding:12px 14px;border-radius:10px}
+.k small{display:block;color:var(--mut);font-size:14px}
+.k b{display:block;font-size:26px;font-weight:800;line-height:1.2}
+.f{border-top:3px solid var(--blue);padding-top:12px;margin-top:24px}
+.f ul{margin:0 0 12px;padding-left:20px}.f li{margin-bottom:6px}
+code{font-family:inherit;font-weight:600;background:var(--tile);padding:1px 6px}
+</style>
+<h1>Reibungsversuch: Schlitten auf Gleitbahn</h1>
+<p>Die Zugeinrichtung zieht den Schlitten mit gleichmäßiger Geschwindigkeit. Der Kraftsensor misst dabei laufend die Zugkraft, der Rechner zeichnet sie über dem Weg auf.</p>
+
+<div class="ctl">
+<div class="row"><label for="m">Masse Schlitten</label><input type="range" id="m" min="1" max="10" step="1" value="5"><output id="mo">5 kg</output></div>
+<div class="seg" role="group" aria-label="Schmierzustand"><button id="b0" class="on" data-s="0">trocken</button><button id="b1" data-s="1">geschmiert</button></div>
+<div class="seg"><button id="go" class="go">Ziehen</button><button id="rs">Zurücksetzen</button></div>
+</div>
+
+<svg id="setup" viewBox="10 10 620 180" role="img" aria-label="Versuchsaufbau mit Schlitten, Gleitbahn, Schmierstoff, Kraftsensor und Zugeinrichtung"></svg>
+<ul class="pos"><li>(1) Schlitten mit Zusatzgewicht</li><li>(2) Gleitbahn</li><li>(3) Schmierstoff</li><li>(4) Kraftsensor</li><li>(5) Zugeinrichtung</li></ul>
+
+<h2>Messschrieb: Zugkraft über Weg</h2>
+<svg id="chart" viewBox="0 0 640 260" role="img" aria-label="Diagramm Zugkraft F in N über Weg s in mm"></svg>
+
+<div class="k">
+<div><small>Normalkraft F<sub>N</sub></small><b id="fn">49,1 N</b></div>
+<div><small>Haftreibung F<sub>RH</sub></small><b id="fh">9,8 N</b></div>
+<div><small>Gleitreibung F<sub>RG</sub></small><b id="fg">7,4 N</b></div>
+<div><small>μ<sub>H</sub> / μ<sub>G</sub></small><b id="mu">0,20 / 0,15</b></div>
+</div>
+
+<div class="f">
+<h2 style="margin-top:0">Merksätze</h2>
+<ul>
+<li>Reibungskraft: <code>F<sub>R</sub> = μ · F<sub>N</sub></code>, auf ebener Bahn ist <code>F<sub>N</sub> = m · g</code>.</li>
+<li>Beim Anfahren muss erst die Haftreibung überwunden werden. Sie ist größer als die Gleitreibung, deshalb die Spitze am Anfang des Schriebs.</li>
+<li>Doppelte Masse, doppelte Reibungskraft. μ bleibt gleich.</li>
+<li>Schmierstoff trennt die Oberflächen und senkt μ deutlich.</li>
+</ul>
+<p style="color:var(--mut);font-size:14px">Beispielwerte Stahl auf Stahl: trocken μ<sub>H</sub> = 0,20, μ<sub>G</sub> = 0,15; geschmiert μ<sub>H</sub> = 0,10, μ<sub>G</sub> = 0,05. Für Aufgaben die Werte aus dem Tabellenbuch verwenden.</p>
+</div>
+</main>
+<script>
+{
+const MU=[[0.20,0.15],[0.10,0.05]],g=9.81,SMAX=300,FMAX=25;
+let m=5,st=0,pts=[],s=0,anim=null,t0=0,phase='idle',fNow=0;
+const $=id=>document.getElementById(id),fmt=(v,d=1)=>v.toFixed(d).replace('.',',');
+const vals=()=>{const fn=m*g;return{fn,fh:MU[st][0]*fn,fg:MU[st][1]*fn}};
+function stats(){const v=vals();$('mo').textContent=m+' kg';$('fn').textContent=fmt(v.fn)+' N';$('fh').textContent=fmt(v.fh)+' N';$('fg').textContent=fmt(v.fg)+' N';$('mu').textContent=fmt(MU[st][0],2)+' / '+fmt(MU[st][1],2);}
+function arrow(x1,y1,x2,y2,lab,lx,ly,c){c=c||'var(--blue)';const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,hx=x2-ux*10,hy=y2-uy*10;return '<line x1="'+x1+'" y1="'+y1+'" x2="'+hx+'" y2="'+hy+'" stroke="'+c+'" stroke-width="3"/><polygon points="'+x2+','+y2+' '+(hx-uy*5.5)+','+(hy+ux*5.5)+' '+(hx+uy*5.5)+','+(hy-ux*5.5)+'" fill="'+c+'"/><text x="'+lx+'" y="'+ly+'" fill="'+c+'" font-size="14" font-weight="800">'+lab+'</text>';}
+function num(x,y,n){return '<circle cx="'+x+'" cy="'+y+'" r="10" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">'+n+'</text>';}
+function setup(){
+const x=40+s/SMAX*250,yb=150,v=vals(),K='var(--k)';
+let h='<defs><linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f5"/><stop offset=".45" stop-color="#b9c1cc"/><stop offset="1" stop-color="#7d8794"/></linearGradient><linearGradient id="bl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe4ea"/><stop offset="1" stop-color="#8f99a6"/></linearGradient><linearGradient id="oil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd25e"/><stop offset="1" stop-color="#c98a00"/></linearGradient><linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c79a66"/><stop offset="1" stop-color="#94683c"/></linearGradient></defs>';
+// Tisch
+h+='<rect x="14" y="'+(yb+16)+'" width="610" height="12" rx="2" fill="url(#wd)" stroke="'+K+'" stroke-width="1.5"/>';
+h+='<rect x="30" y="'+(yb+28)+'" width="12" height="40" fill="var(--d)"/><rect x="596" y="'+(yb+28)+'" width="12" height="40" fill="var(--d)"/>';
+// Gleitbahn
+h+='<rect x="20" y="'+yb+'" width="430" height="16" rx="2" fill="url(#st)" stroke="'+K+'" stroke-width="1.5"/>';
+for(let i=0;i<14;i++)h+='<line x1="'+(30+i*30)+'" y1="'+(yb+4)+'" x2="'+(44+i*30)+'" y2="'+(yb+4)+'" stroke="#fff" stroke-width="1" opacity=".6"/>';
+[30,440].forEach(bx=>h+='<circle cx="'+bx+'" cy="'+(yb+8)+'" r="3" fill="var(--d)"/>');
+if(st===1)h+='<rect x="20" y="'+(yb-5)+'" width="430" height="5" rx="2" fill="url(#oil)" opacity=".9"/><line x1="24" y1="'+(yb-4)+'" x2="446" y2="'+(yb-4)+'" stroke="#fff6d6" stroke-width="1"/>';
+const ys=st===1?yb-5:yb;
+// Schlitten
+h+='<rect x="'+x+'" y="'+(ys-34)+'" width="90" height="34" rx="4" fill="url(#bl)" stroke="'+K+'" stroke-width="2"/>';
+h+='<rect x="'+(x+4)+'" y="'+(ys-6)+'" width="82" height="6" fill="var(--d)" opacity=".55"/>';
+[x+10,x+80].forEach(bx=>h+='<circle cx="'+bx+'" cy="'+(ys-26)+'" r="3" fill="var(--d)" stroke="'+K+'" stroke-width=".8"/>');
+// Gewichtsscheiben
+const pw=56,ph=4.2;let py0=ys-34;
+h+='<rect x="'+(x+43)+'" y="'+(py0-m*ph-8)+'" width="4" height="'+(m*ph+8)+'" fill="var(--d)"/>';
+for(let i=0;i<m;i++){const yy=py0-(i+1)*ph;h+='<rect x="'+(x+45-pw/2)+'" y="'+yy+'" width="'+pw+'" height="'+(ph-0.6)+'" rx="1.5" fill="'+(i%2?'#3b4452':'#4b5667')+'" stroke="'+K+'" stroke-width=".6"/>';}
+h+='<text x="'+(x+45+pw/2+6)+'" y="'+(py0-m*ph/2+4)+'" fill="var(--ink)" font-size="12" font-weight="700">'+m+' kg</text>';
+// Öse + Kraftsensor
+const sx=x+104,cy=ys-17;
+h+='<circle cx="'+(x+94)+'" cy="'+cy+'" r="4" fill="none" stroke="'+K+'" stroke-width="2"/><line x1="'+(x+98)+'" y1="'+cy+'" x2="'+sx+'" y2="'+cy+'" stroke="'+K+'" stroke-width="2"/>';
+h+='<rect x="'+sx+'" y="'+(cy-13)+'" width="30" height="26" rx="3" fill="var(--blue)" stroke="'+K+'" stroke-width="1.5"/><rect x="'+(sx+4)+'" y="'+(cy-7)+'" width="16" height="5" rx="2" fill="var(--bg)"/><rect x="'+(sx+10)+'" y="'+(cy+2)+'" width="16" height="5" rx="2" fill="var(--bg)"/>';
+h+='<path d="M'+(sx+15)+' '+(cy-13)+' Q'+(sx+15)+' 30 600 30" fill="none" stroke="#e0761a" stroke-width="2"/><text x="598" y="22" text-anchor="end" fill="var(--mut)" font-size="12">Messleitung zum Rechner</text>';
+// Seil + Zugeinrichtung
+h+='<line x1="'+(sx+30)+'" y1="'+cy+'" x2="560" y2="'+cy+'" stroke="#5a5f66" stroke-width="1.8"/>';
+h+='<rect x="548" y="'+(cy+10)+'" width="60" height="'+(yb+16-cy-10)+'" rx="3" fill="var(--d)" stroke="'+K+'" stroke-width="1.5"/>';
+h+='<rect x="586" y="'+(cy-20)+'" width="26" height="30" rx="4" fill="var(--blue)" stroke="'+K+'" stroke-width="1.5"/>';
+for(let i=0;i<4;i++)h+='<line x1="'+(590+i*6)+'" y1="'+(cy-16)+'" x2="'+(590+i*6)+'" y2="'+(cy+6)+'" stroke="#fff" stroke-width="1" opacity=".5"/>';
+h+='<circle cx="568" cy="'+cy+'" r="14" fill="url(#st)" stroke="'+K+'" stroke-width="2"/><circle cx="568" cy="'+cy+'" r="8" fill="none" stroke="#5a5f66" stroke-width="3"/><circle cx="568" cy="'+cy+'" r="2.5" fill="'+K+'"/>';
+// Kräfte
+if(phase!=='idle'&&fNow>0.1){h+=arrow(sx+38,ys-44,sx+38+Math.max(18,fNow/FMAX*70),ys-44,'F',sx+42,ys-50,'var(--blue)');
+h+=arrow(x+70,ys+30,x+70-Math.max(18,fNow/FMAX*70),ys+30,'F<tspan font-size="10" dy="3">R</tspan>',x+74,ys+42,'var(--red)');}
+h+=arrow(x+20,ys-20,x+20,ys+22,'F<tspan font-size="10" dy="3">G</tspan>',x+1,ys+21,'var(--amb2)');
+h+=num(x+12,ys-70,1)+num(468,yb+10,2);if(st===1)h+=num(490,yb-3,3);h+=num(sx+15,ys-48,4)+num(612,cy-34,5);
+$('setup').innerHTML=h;}
+const X0=56,X1=620,Y0=225,Y1=20,px=v=>X0+16+v/SMAX*(X1-X0-16),py=v=>Y0-v/FMAX*(Y0-Y1);
+function chart(){
+let h='<defs><marker id="ax" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>';
+for(let f=5;f<=FMAX;f+=5)h+='<line x1="'+X0+'" y1="'+py(f)+'" x2="'+X1+'" y2="'+py(f)+'" stroke="currentColor" stroke-width=".5" opacity=".25"/><text x="'+(X0-8)+'" y="'+(py(f)+4)+'" text-anchor="end" fill="currentColor" font-size="12">'+f+'</text>';
+for(let x=50;x<=SMAX;x+=50)h+='<text x="'+px(x)+'" y="'+(Y0+18)+'" text-anchor="middle" fill="currentColor" font-size="12">'+x+'</text>';
+h+='<line x1="'+X0+'" y1="'+Y0+'" x2="'+(X1+10)+'" y2="'+Y0+'" stroke="currentColor" stroke-width="1.5" marker-end="url(#ax)"/><line x1="'+X0+'" y1="'+Y0+'" x2="'+X0+'" y2="'+(Y1-8)+'" stroke="currentColor" stroke-width="1.5" marker-end="url(#ax)"/>';
+h+='<text x="'+(X0+8)+'" y="'+(Y1-2)+'" fill="currentColor" font-size="13" font-weight="700">F in N</text><text x="'+X1+'" y="'+(Y0+36)+'" text-anchor="end" fill="currentColor" font-size="13" font-weight="700">s in mm</text>';
+if(pts.length>1){const P=pts.map(p=>px(p[0]).toFixed(1)+','+py(p[1]).toFixed(1)).join(' ');h+='<polygon points="'+px(0)+','+Y0+' '+P+' '+px(pts[pts.length-1][0]).toFixed(1)+','+Y0+'" fill="var(--blue)" opacity=".12"/><polyline points="'+P+'" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round"/>';}
+const v=vals();
+if(phase==='done'){h+='<line x1="'+X0+'" y1="'+py(v.fh)+'" x2="'+(px(0)+60)+'" y2="'+py(v.fh)+'" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="'+X0+'" y1="'+py(v.fg)+'" x2="'+X1+'" y2="'+py(v.fg)+'" stroke="var(--amb2)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="'+(px(0)+8)+'" y="'+(py(v.fh)-6)+'" fill="var(--red)" font-size="13" font-weight="700">F<tspan font-size="10" dy="3">RH</tspan><tspan dy="-3"> Haftreibung</tspan></text><text x="'+(X1-4)+'" y="'+(py(v.fg)-8)+'" text-anchor="end" fill="var(--amb2)" font-size="13" font-weight="700">F<tspan font-size="10" dy="3">RG</tspan><tspan dy="-3"> Gleitreibung</tspan></text>';}
+$('chart').innerHTML=h;}
+function reset(){cancelAnimationFrame(anim);anim=null;pts=[];s=0;fNow=0;phase='idle';stats();setup();chart();}
+function step(ts){
+const v=vals(),t=(ts-t0)/1000,TB=0.9,TD=0.15,TR=2.8;
+if(t<TB){phase='build';fNow=v.fh*t/TB;s=0;pts.push([0,fNow]);}
+else if(t<TB+TD){phase='slip';const k=(t-TB)/TD;s=k*6;fNow=v.fh+(v.fg-v.fh)*k;pts.push([s,fNow]);}
+else if(t<TB+TD+TR){phase='slide';const k=(t-TB-TD)/TR;s=6+k*(SMAX-6);fNow=v.fg*(1+0.03*Math.sin(s*0.35)+0.02*Math.sin(s*1.3));pts.push([s,fNow]);}
+else{phase='done';fNow=0;setup();chart();anim=null;return;}
+setup();chart();anim=requestAnimationFrame(step);}
+$('go').addEventListener('click',()=>{reset();const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(rm){const v=vals();pts=[[0,0],[0,v.fh],[6,v.fg]];for(let x=10;x<=SMAX;x+=4)pts.push([x,v.fg*(1+0.03*Math.sin(x*0.35))]);s=SMAX;phase='done';setup();chart();return;}phase='build';t0=performance.now();anim=requestAnimationFrame(step);});
+$('rs').addEventListener('click',reset);
+$('m').addEventListener('input',e=>{m=+e.target.value;reset();});
+[$('b0'),$('b1')].forEach(b=>b.addEventListener('click',()=>{st=+b.dataset.s;$('b0').classList.toggle('on',st===0);$('b1').classList.toggle('on',st===1);reset();}));
+reset();
+}
+</script>
+</body>
+</html>
